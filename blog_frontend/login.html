@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>登录 - 荔枝博客</title>
+    <!-- 引入Bootstrap样式 -->
+    <link rel="stylesheet" href="static/plugins/bootstrap-3.4.1/css/bootstrap.css">
+    <style>
+        /* 登录页样式 */
+        .login-container {
+            max-width: 420px;
+            margin: 80px auto;
+            padding: 30px;
+            border: 1px solid #eee;
+            border-radius: 8px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .login-title {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #5b8bde;
+            font-size: 24px;
+        }
+
+        .form-control {
+            height: 45px;
+            margin-bottom: 20px;
+        }
+
+        .btn-login {
+            width: 100%;
+            height: 45px;
+            background-color: #5b8bde;
+            border: none;
+            color: #fff;
+            font-size: 16px;
+            border-radius: 4px;
+        }
+
+        .btn-login:hover {
+            background-color: #3a6cb8;
+            color: #fff;
+        }
+
+        .register-link {
+            text-align: center;
+            margin-top: 20px;
+            color: #666;
+        }
+
+        .register-link a {
+            color: #5b8bde;
+            text-decoration: none;
+        }
+    </style>
+    <!-- 引入Vue3和Axios -->
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <script src="https://unpkg.com/axios/dist/axios.min.js"></script>
+    <script src="static/js/api.js"></script>
+</head>
+
+<body>
+    <div id="app">
+        <div class="login-container">
+            <h2 class="login-title">荔枝博客 - 登录</h2>
+            <form @submit.prevent="handleLogin">
+                <div class="form-group">
+                    <input type="text" class="form-control" placeholder="请输入用户名" v-model="loginForm.username" required>
+                </div>
+                <div class="form-group">
+                    <input type="password" class="form-control" placeholder="请输入密码" v-model="loginForm.password"
+                        required>
+                </div>
+                <button type="submit" class="btn btn-login" :disabled="loading">
+                    <span v-if="loading" class="glyphicon glyphicon-refresh spinning"></span>
+                    {{ loading ? '登录中...' : '登录' }}
+                </button>
+            </form>
+            <div class="register-link">
+                还没有账号？<a href="./register.html">立即注册</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const { createApp, ref } = Vue;
+
+        createApp({
+            setup() {
+                // 登录表单数据
+                const loginForm = ref({
+                    username: '',
+                    password: ''
+                });
+                const loading = ref(false);
+
+                // 登录逻辑
+                const handleLogin = async () => {
+                    loading.value = true;
+                    try {
+                        // 调用后端登录接口
+                        const response = await API.user.login({
+                            username: loginForm.value.username,
+                            password: loginForm.value.password
+                        });
+
+                        // 后端返回格式：{code:200, message:"", data:{token, userinfo}}
+                        if (response.data.code === 200) {
+                            // 1. 存储token到localStorage
+                            TokenManager.setToken(response.data.data.token);
+                            // 2. 存储用户信息到localStorage，处理后端返回的字段名可能是userinfo而不是user_info
+                            UserManager.setUserInfo(response.data.data.userinfo || response.data.data.user_info);
+                            // 3. 登录成功跳首页
+                            window.location.href = './home.html';
+                        } else {
+                            alert('登录失败：' + response.data.message);
+                        }
+                    } catch (error) {
+                        console.error('登录请求失败：', error);
+                        // 后端返回401（用户名/密码错误）的处理
+                        if (error.response && error.response.status === 401) {
+                            alert('用户名或密码错误');
+                        } else {
+                            alert('登录失败，请检查网络或后端服务');
+                        }
+                    } finally {
+                        loading.value = false;
+                    }
+                };
+
+                return {
+                    loginForm,
+                    loading,
+                    handleLogin
+                };
+            }
+        }).mount('#app');
+    </script>
+    <!-- 引入Bootstrap依赖的jQuery -->
+    <script src="static/js/jquery-3.7.1.min.js"></script>
+    <script src="static/plugins/bootstrap-3.4.1/js/bootstrap.js"></script>
+</body>
+
+</html>

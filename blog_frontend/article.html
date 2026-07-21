@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>文章详情 - 荔枝博客</title>
+    <link rel="stylesheet" href="static/plugins/bootstrap-3.4.1/css/bootstrap.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #f8f9fa;
+        }
+
+        .navbar {
+            border-radius: 0;
+            min-height: 70px;
+            background-color: #5b8bde;
+            border: none;
+            margin: 0;
+            padding: 0 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .navbar .navbar-brand {
+            font-size: 22px;
+            color: #fff !important;
+            line-height: 70px !important;
+            height: 70px;
+            padding: 0 15px;
+        }
+
+        .navbar-toggle {
+            margin-top: 18px;
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+
+        .navbar-toggle .icon-bar {
+            background-color: #fff;
+        }
+
+        .navbar-nav {
+            margin: 0;
+        }
+
+        .navbar-nav>li {
+            height: 70px;
+            line-height: 70px;
+        }
+
+        .user-info-wrapper {
+            display: flex;
+            align-items: center;
+            height: 70px;
+            padding: 0 15px;
+            cursor: pointer;
+            color: #fff;
+        }
+
+        .user-avatar {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            border: 2px solid #fff;
+            object-fit: cover;
+            margin-right: 10px;
+        }
+
+        .user-nickname {
+            font-size: 15px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 120px;
+            color: #fff !important;
+            font-weight: 500;
+        }
+
+        .caret {
+            margin-left: 8px;
+            border-top-color: #fff !important;
+        }
+
+        .dropdown-menu {
+            background-color: #fff;
+            border: none;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            min-width: 180px;
+            margin-top: 0 !important;
+            padding: 8px 0;
+        }
+
+        .dropdown-menu>li>a {
+            color: #333 !important;
+            padding: 10px 15px;
+            font-size: 14px;
+        }
+
+        .dropdown-menu>li>a:hover {
+            background-color: #f5f7fa !important;
+            color: #5b8bde !important;
+        }
+
+        .dropdown-menu .divider {
+            height: 1px;
+            margin: 8px 0;
+            background-color: #eee;
+        }
+
+        .article-container {
+            max-width: 800px;
+            margin: 30px auto;
+            padding: 30px;
+            background-color: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .article-title {
+            font-size: 28px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        .article-meta {
+            font-size: 14px;
+            color: #999;
+            margin-bottom: 30px;
+        }
+
+        .article-meta span {
+            margin-right: 20px;
+        }
+
+        .article-content {
+            font-size: 16px;
+            line-height: 1.8;
+            color: #333;
+            white-space: pre-wrap;
+        }
+
+        .back-btn {
+            margin-top: 30px;
+            background-color: #5b8bde;
+            color: #fff;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .back-btn:hover {
+            background-color: #3a6cb8;
+        }
+    </style>
+    <script src="https://unpkg.com/axios/dist/axios.min.js"></script>
+    <script src="static/js/api.js"></script>
+</head>
+
+<body>
+    <nav class="navbar navbar-default">
+        <div class="container-fluid">
+            <div class="navbar-header">
+                <button type="button" class="navbar-toggle collapsed" data-toggle="collapse"
+                    data-target="#bs-navbar-collapse">
+                    <span class="sr-only">切换导航</span>
+                    <span class="icon-bar"></span>
+                    <span class="icon-bar"></span>
+                    <span class="icon-bar"></span>
+                </button>
+                <a class="navbar-brand" href="index.html">荔枝博客</a>
+            </div>
+            <div class="collapse navbar-collapse" id="bs-navbar-collapse">
+                <ul class="nav navbar-nav navbar-right">
+                    <li><a href="login.html">登录</a></li>
+                    <li><a href="register.html">注册</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="article-container">
+        <h1 class="article-title" id="articleTitle">加载中...</h1>
+        <div class="article-meta" id="articleMeta">
+            <span>作者：<span id="authorName">加载中...</span></span>
+            <span>发布时间：<span id="createTime">加载中...</span></span>
+        </div>
+        <div class="article-content" id="articleContent">
+            正在加载文章内容...
+        </div>
+        <button class="back-btn" onclick="window.history.back()">返回上一页</button>
+    </div>
+
+    <script src="static/js/jquery-3.7.1.min.js"></script>
+    <script src="static/plugins/bootstrap-3.4.1/js/bootstrap.js"></script>
+    <script>
+        // 添加 stripHtml 函数
+        function stripHtml(html) {
+            const temp = document.createElement('div');
+            temp.innerHTML = html;
+            return temp.textContent || temp.innerText || '';
+        }
+
+        $(document).ready(function () {
+            // 从 URL 获取文章 ID
+            const urlParams = new URLSearchParams(window.location.search);
+            const articleId = urlParams.get('id');
+            if (!articleId) {
+                alert('文章ID不存在');
+                window.location.href = 'index.html';
+                return;
+            }
+
+            // 获取文章详情
+            API.article.getInfo(articleId)
+                .then(res => {
+                    if (res.data.code === 200) {
+                        const article = res.data.data;
+                        $('#articleTitle').text(article.title);
+                        $('#authorName').text(article.author_name || '匿名作者');
+                        $('#createTime').text(Utils.formatDate(article.create_time));
+                        // 修复HTML标签显示问题
+                        try {
+                            // 先去除可能的转义字符
+                            let content = article.content || '';
+                            // 然后直接设置HTML内容
+                            $('#articleContent').html(content);
+                        } catch (e) {
+                            console.error('处理文章内容时出错:', e);
+                            $('#articleContent').text('文章内容加载失败');
+                        }
+                    } else {
+                        alert('获取文章失败：' + res.data.message);
+                    }
+                })
+                .catch(err => {
+                    console.error(err);
+                    alert('获取文章失败，请检查网络连接或文章是否存在');
+                });
+        })
+    </script>
+</body>
+
+</html>

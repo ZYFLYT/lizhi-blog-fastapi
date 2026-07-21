@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>用户博客 - 荔枝博客</title>
+    <link rel="stylesheet" href="static/plugins/bootstrap-3.4.1/css/bootstrap.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #f8f9fa;
+        }
+
+        .navbar {
+            border-radius: 0;
+            min-height: 70px;
+            background-color: #5b8bde;
+            border: none;
+            margin: 0;
+            padding: 0 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .navbar .navbar-brand {
+            font-size: 22px;
+            color: #fff !important;
+            line-height: 70px !important;
+            height: 70px;
+            padding: 0 15px;
+        }
+
+        .navbar-toggle {
+            margin-top: 18px;
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+
+        .navbar-toggle .icon-bar {
+            background-color: #fff;
+        }
+
+        .navbar-nav {
+            margin: 0;
+        }
+
+        .navbar-nav>li {
+            height: 70px;
+            line-height: 70px;
+        }
+
+        .user-info-wrapper {
+            display: flex;
+            align-items: center;
+            height: 70px;
+            padding: 0 15px;
+            cursor: pointer;
+            color: #fff;
+        }
+
+        .user-avatar {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            border: 2px solid #fff;
+            object-fit: cover;
+            margin-right: 10px;
+        }
+
+        .user-nickname {
+            font-size: 15px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 120px;
+            color: #fff !important;
+            font-weight: 500;
+        }
+
+        .caret {
+            margin-left: 8px;
+            border-top-color: #fff !important;
+        }
+
+        .dropdown-menu {
+            background-color: #fff;
+            border: none;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            min-width: 180px;
+            margin-top: 0 !important;
+            padding: 8px 0;
+        }
+
+        .dropdown-menu>li>a {
+            color: #333 !important;
+            padding: 10px 15px;
+            font-size: 14px;
+        }
+
+        .dropdown-menu>li>a:hover {
+            background-color: #f5f7fa !important;
+            color: #5b8bde !important;
+        }
+
+        .dropdown-menu .divider {
+            height: 1px;
+            margin: 8px 0;
+            background-color: #eee;
+        }
+
+        .blog-container {
+            max-width: 1000px;
+            margin: 30px auto;
+            padding: 0 15px;
+        }
+
+        .blog-list-title {
+            font-size: 22px;
+            margin-bottom: 25px;
+            color: #333;
+            border-left: 4px solid #5b8bde;
+            padding-left: 15px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 80px 0;
+            color: #999;
+        }
+
+        .empty-blog-state {
+            text-align: center;
+            padding: 80px 0;
+            color: #999;
+        }
+
+        .article-item {
+            background-color: #fff;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .author-info {
+            display: flex;
+            align-items: center;
+            margin-bottom: 12px;
+            cursor: pointer;
+        }
+
+        .author-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            margin-right: 10px;
+            object-fit: cover;
+        }
+
+        .author-name {
+            color: #0066cc;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .article-title {
+            font-size: 18px;
+            color: #333;
+            text-decoration: none;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .article-title:hover {
+            color: #5b8bde;
+            text-decoration: underline;
+        }
+
+        .article-desc {
+            color: #666;
+            font-size: 14px;
+            line-height: 1.6;
+            margin-bottom: 12px;
+        }
+
+        .article-meta {
+            font-size: 12px;
+            color: #999;
+        }
+
+        .article-meta span {
+            margin-right: 15px;
+        }
+
+        .pagination-container {
+            margin-top: 30px;
+            text-align: center;
+        }
+
+        .pagination {
+            display: inline-block;
+            margin: 0;
+        }
+
+        .pagination>li>a {
+            color: #5b8bde;
+            border: 1px solid #eee;
+            border-radius: 4px;
+            margin: 0 4px;
+            padding: 8px 14px;
+        }
+
+        .pagination>li.active>a {
+            background-color: #5b8bde;
+            border-color: #5b8bde;
+            color: #fff;
+        }
+
+        .pagination-info {
+            text-align: center;
+            color: #999;
+            font-size: 14px;
+            margin-top: 15px;
+        }
+    </style>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <script src="https://unpkg.com/axios/dist/axios.min.js"></script>
+    <script src="static/js/api.js"></script>
+</head>
+
+<body>
+    <nav class="navbar navbar-default">
+        <div class="container-fluid">
+            <div class="navbar-header">
+                <button type="button" class="navbar-toggle collapsed" data-toggle="collapse"
+                    data-target="#bs-navbar-collapse">
+                    <span class="sr-only">切换导航</span>
+                    <span class="icon-bar"></span>
+                    <span class="icon-bar"></span>
+                    <span class="icon-bar"></span>
+                </button>
+                <a class="navbar-brand" href="home.html">荔枝博客</a>
+            </div>
+            <div class="collapse navbar-collapse" id="bs-navbar-collapse">
+                <ul class="nav navbar-nav navbar-right">
+                    <li class="dropdown">
+                        <a href="#" class="user-info-wrapper dropdown-toggle" data-toggle="dropdown">
+                            <img id="currentAvatar" src="https://img.icons8.com/fluency/96/000000/user-male-circle.png"
+                                class="user-avatar" alt="用户头像">
+                            <span class="user-nickname" id="userNickname">未登录</span>
+                            <span class="caret"></span>
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a href="home.html"><span class="glyphicon glyphicon-home"></span> 首页</a></li>
+                            <li><a href="create_blog.html"><span class="glyphicon glyphicon-plus"></span> 创建新博客</a></li>
+                            <li><a href="my_blogs.html"><span class="glyphicon glyphicon-book"></span> 我的博客</a></li>
+                            <li class="divider"></li>
+                            <li><a href="#" id="logoutBtn"><span class="glyphicon glyphicon-log-out"></span> 退出登录</a>
+                            </li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div id="app" class="blog-container">
+        <h2 class="blog-list-title">{{ userBlogTitle }}</h2>
+        
+        <div v-if="loading" class="loading">
+            <span class="glyphicon glyphicon-refresh glyphicon-refresh-animate"></span> 正在加载博客列表...
+        </div>
+        <div v-else-if="articles.length === 0" class="empty-blog-state">
+            <span class="glyphicon glyphicon-file" style="font-size: 48px; color: #ddd;"></span>
+            <p>该用户还没有发布任何博客文章</p>
+        </div>
+        <div v-else>
+            <div v-for="article in articles" :key="article.id" class="article-item">
+                <div class="author-info">
+                    <img :src="article.author_avatar || 'https://img.icons8.com/fluency/96/000000/user-male-circle.png'"
+                        alt="作者头像" class="author-avatar">
+                    <span class="author-name">{{ article.author_name || '匿名作者' }}</span>
+                </div>
+                <a :href="'article.html?id=' + article.id" class="article-title">{{ article.title }}</a>
+                <div class="article-desc">{{ (article.content || '').substring(0, 120) }}...</div>
+                <div class="article-meta">
+                    <span><span class="glyphicon glyphicon-time"></span> {{ formatDate(article.create_time) }}</span>
+                </div>
+            </div>
+            <div v-if="totalPages > 1" class="pagination-container">
+                <ul class="pagination">
+                    <li :class="{ disabled: currentPage === 1 }">
+                        <a href="#" @click.prevent="changePage(currentPage - 1)">&laquo;</a>
+                    </li>
+                    <li v-for="page in displayedPages" :key="page" :class="{ active: currentPage === page }">
+                        <a href="#" @click.prevent="changePage(page)">{{ page }}</a>
+                    </li>
+                    <li :class="{ disabled: currentPage === totalPages }">
+                        <a href="#" @click.prevent="changePage(currentPage + 1)">&raquo;</a>
+                    </li>
+                </ul>
+            </div>
+            <div v-if="total > 0" class="pagination-info">
+                第 {{ currentPage }} / {{ totalPages }} 页 · 共 {{ total }} 篇博客
+            </div>
+        </div>
+    </div>
+
+    <script src="static/js/jquery-3.7.1.min.js"></script>
+    <script src="static/plugins/bootstrap-3.4.1/js/bootstrap.js"></script>
+    <script>
+        $(document).ready(function () {
+            initUserInfo();
+            bindEvents();
+        });
+
+        // 初始化用户信息
+        function initUserInfo() {
+            try {
+                const userInfo = UserManager.getUserInfo();
+                const defaultAvatar = 'https://img.icons8.com/fluency/96/000000/user-male-circle.png';
+                const userAvatar = userInfo ? userInfo.avatar : defaultAvatar;
+                const userName = userInfo ? userInfo.username : '未登录';
+
+                $('#currentAvatar').attr({ 'src': userAvatar, 'onerror': `this.src='${defaultAvatar}'` });
+                $('#userNickname').text(userName);
+            } catch (error) {
+                console.error('初始化用户信息失败:', error);
+                // 降级处理
+                const defaultAvatar = 'https://img.icons8.com/fluency/96/000000/user-male-circle.png';
+                $('#currentAvatar').attr({ 'src': defaultAvatar });
+                $('#userNickname').text('未登录');
+            }
+        }
+
+        function bindEvents() {
+            // 退出登录
+            $('#logoutBtn').click(function (e) {
+                e.preventDefault();
+                if (confirm('确定要退出登录吗？')) {
+                    try {
+                        TokenManager.removeToken();
+                        UserManager.removeUserInfo();
+                        window.location.href = 'login.html';
+                    } catch (error) {
+                        console.error('退出登录失败:', error);
+                        // 降级处理
+                        localStorage.removeItem('token');
+                        localStorage.removeItem('userInfo');
+                        window.location.href = 'login.html';
+                    }
+                }
+            });
+        }
+
+        const { createApp, ref, computed, onMounted } = Vue;
+        createApp({
+            setup() {
+                const articles = ref([]);
+                const total = ref(0);
+                const currentPage = ref(1);
+                const pageSize = ref(10);
+                const loading = ref(true);
+                const userBlogTitle = ref('用户博客');
+                const userId = ref(null);
+
+                const totalPages = computed(() => Math.ceil(total.value / pageSize.value));
+                const displayedPages = computed(() => {
+                    const pages = [];
+                    const total = totalPages.value;
+                    const current = currentPage.value;
+                    if (total <= 5) {
+                        for (let i = 1; i <= total; i++) pages.push(i);
+                    } else {
+                        let start = Math.max(1, current - 2);
+                        let end = Math.min(total, current + 2);
+                        if (start === 1) end = 5;
+                        if (end === total) start = total - 4;
+                        for (let i = start; i <= end; i++) pages.push(i);
+                    }
+                    return pages;
+                });
+
+                const fetchUserArticles = async (page = 1) => {
+                    loading.value = true;
+                    try {
+                        const urlParams = new URLSearchParams(window.location.search);
+                        const user_id = urlParams.get('user_id');
+                        if (!user_id) {
+                            alert('用户ID不存在');
+                            window.location.href = 'home.html';
+                            return;
+                        }
+                        userId.value = user_id;
+
+                        // 获取用户信息
+                        const userResponse = await API.user.getUserInfo(user_id);
+                        if (userResponse.data.code === 200) {
+                            const userInfo = userResponse.data.data;
+                            userBlogTitle.value = `${userInfo.username || '用户'}的博客`;
+                        }
+
+                        // 获取用户的博客列表
+                        const response = await API.article.getUserArticles(user_id, { page: page, page_size: pageSize.value });
+                        if (response.data.code === 200) {
+                            articles.value = response.data.data || [];
+                            total.value = response.data.total || 0;
+                        }
+                    } catch (error) {
+                        console.error(error);
+                    } finally {
+                        loading.value = false;
+                    }
+                };
+
+                const changePage = (page) => {
+                    if (page < 1 || page > totalPages.value || page === currentPage.value) return;
+                    currentPage.value = page;
+                    fetchUserArticles(page);
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                };
+
+                const formatDate = (dateStr) => {
+                    return Utils.formatDate(dateStr);
+                };
+
+                onMounted(() => {
+                    fetchUserArticles(1);
+                });
+
+                return {
+                    articles, total, currentPage, loading, userBlogTitle,
+                    totalPages, displayedPages,
+                    changePage, formatDate
+                };
+            }
+        }).mount('#app');
+    </script>
+</body>
+
+</html>

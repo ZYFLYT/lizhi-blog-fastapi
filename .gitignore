@@ -1,0 +1,21 @@
+# Python虚拟环境
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+
+# 环境密钥文件
+.env
+*.env
+
+# IDE缓存
+.vscode/
+.idea/
+*.swp
+
+# 日志、数据库文件
+*.log
+logs/
+*.sqlite
+*.db
